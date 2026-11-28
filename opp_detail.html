@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ o.title }}{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-8">
+  <h2>{{ o.title }}</h2>
+  <p class="text-muted">{{ o.company_name }} <span class="badge bg-success">Verified company</span> &middot; {{ KINDS[o.kind] }} &middot; {{ MODES[o.work_mode] }}{% if o.location %} &middot; {{ o.location }}{% endif %}</p>
+  <div class="card card-body mb-3">
+    <p style="white-space: pre-line">{{ o.description }}</p>
+    <ul class="mb-0">
+      <li><b>Required skills:</b> {{ o.skills or 'Not specified' }}</li>
+      <li><b>Eligible degrees:</b> {{ o.degrees or 'Any' }}</li>
+      <li><b>Experience:</b> {% if o.fresher_only %}Freshers only{% else %}Open to experienced candidates{% endif %}</li>
+      <li><b>Stipend / salary:</b> {{ o.stipend or 'Not specified' }}</li>
+      {% if o.duration %}<li><b>Duration:</b> {{ o.duration }}</li>{% endif %}
+      <li><b>Apply before:</b> {{ o.deadline }}</li>
+    </ul>
+  </div>
+  {% if o.company_desc %}<div class="card card-body mb-3"><b>About {{ o.company_name }}</b><br>{{ o.company_desc }}
+    {% if o.company_website %}<br><a href="{{ o.company_website }}" rel="noopener noreferrer nofollow" target="_blank">{{ o.company_website }}</a>{% endif %}</div>{% endif %}
+</div>
+<div class="col-lg-4"><div class="card card-body">
+  {% if is_student %}
+    <h5>Your match: {{ m.score }}%</h5>
+    {% if m.eligible %}<div class="alert alert-success py-2">You meet the mandatory criteria.</div>
+    {% else %}<div class="alert alert-danger py-2">Not eligible:
+      {% if not m.edu_ok %}your degree is not in the allowed list. {% endif %}
+      {% if not m.exp_ok %}this role is for freshers only.{% endif %}</div>{% endif %}
+    {% if m.missing %}<p class="small">Skills you are missing: <b>{{ m.missing | join(', ') }}</b></p>{% endif %}
+    {% if application %}
+      <div class="alert alert-info py-2">Applied &middot; status: {{ APP_STATUS[application.status] }}</div>
+    {% elif o.apply_url %}
+      <p class="small text-muted">External application: on the company's own site and NOT tracked by CareerConnect.</p>
+      <a class="btn btn-primary" href="{{ o.apply_url }}" target="_blank" rel="noopener noreferrer nofollow">Apply on company site</a>
+    {% elif m.eligible %}
+      <form method="post" action="{{ url_for('apply', pk=o.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-primary w-100">Apply now</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('toggle_save', pk=o.id) }}" class="mt-2"><input type="hidden" name="csrf" value="{{ csrf() }}">
+      <button class="btn btn-outline-secondary w-100">{% if is_saved %}Remove from saved{% else %}Save for later{% endif %}</button></form>
+  {% elif user %}
+    <p class="mb-0">Log in with a student account to apply.</p>
+  {% else %}
+    <p class="mb-0"><a href="{{ url_for('login', next=request.path) }}">Log in</a> or <a href="{{ url_for('register') }}">register</a> as a student to apply.</p>
+  {% endif %}
+</div></div></div>
+{% endblock %}

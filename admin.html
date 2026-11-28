@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h2 class="mb-3">Admin panel</h2>
+<p class="text-muted">Students: {{ stats.students }} &middot; Recruiters: {{ stats.recruiters }} &middot; Live listings: {{ stats.live }} &middot; Applications: {{ stats.apps }}</p>
+
+<h4 class="mt-4">Listings awaiting approval</h4>
+{% for o in pending %}
+<div class="card mb-3"><div class="card-body">
+  <h5>{{ o.title }} <small class="text-muted">&middot; {{ o.company_name }} {% if not o.verified %}<span class="badge bg-danger">company NOT verified</span>{% endif %}</small></h5>
+  <p style="white-space: pre-line" class="mb-1">{{ o.description }}</p>
+  <div class="small text-muted">{{ KINDS[o.kind] }} &middot; {{ MODES[o.work_mode] }} &middot; {{ o.location }} &middot; skills: {{ o.skills }} &middot; degrees: {{ o.degrees or 'any' }} &middot; deadline {{ o.deadline }} &middot; stipend: {{ o.stipend }} {% if o.apply_url %}&middot; external: {{ o.apply_url }}{% endif %}</div>
+  <form method="post" action="{{ url_for('admin_listing', pk=o.id) }}" class="mt-2 d-flex gap-2"><input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+    <button name="action" value="reject" class="btn btn-sm btn-danger">Reject</button></form>
+</div></div>
+{% else %}<p class="text-muted">None pending.</p>{% endfor %}
+
+<h4 class="mt-4">Companies</h4>
+<div class="table-responsive"><table class="table bg-white align-middle">
+<thead><tr><th>Company</th><th>Owner</th><th>Website</th><th>Verified</th><th></th></tr></thead><tbody>
+{% for c in companies %}
+<tr><td>{{ c.name }}<br><span class="small text-muted">{{ c.description[:80] }}</span></td><td>{{ c.email }}</td><td>{{ c.website }}</td>
+<td>{{ 'Yes' if c.verified else 'No' }}</td>
+<td><form method="post" action="{{ url_for('admin_company', pk=c.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+{% if c.verified %}<button name="action" value="unverify" class="btn btn-sm btn-outline-danger">Remove verification</button>
+{% else %}<button name="action" value="verify" class="btn btn-sm btn-success">Verify</button>{% endif %}</form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted text-center">No companies.</td></tr>{% endfor %}
+</tbody></table></div>
+
+<h4 class="mt-4">Users</h4>
+<div class="table-responsive"><table class="table bg-white align-middle">
+<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th></th></tr></thead><tbody>
+{% for u in users %}
+<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'Yes' if u.active else 'Suspended' }}</td>
+<td><form method="post" action="{{ url_for('admin_user', pk=u.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+<button class="btn btn-sm btn-outline-secondary">{{ 'Suspend' if u.active else 'Reactivate' }}</button></form></td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h4 class="mt-4">Recent admin actions</h4>
+<ul class="small">{% for a in log %}<li>{{ a.at }} &mdash; {{ a.email }}: {{ a.action }} #{{ a.target }}</li>{% else %}<li class="text-muted">None yet.</li>{% endfor %}</ul>
+{% endblock %}

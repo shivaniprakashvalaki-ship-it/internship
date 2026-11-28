@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+<h2 class="mb-3">My applications</h2>
+<div class="table-responsive"><table class="table bg-white align-middle">
+<thead><tr><th>Opportunity</th><th>Company</th><th>Applied on</th><th>Status</th><th></th></tr></thead>
+<tbody>
+{% for a in apps %}
+<tr><td><a href="{{ url_for('detail', pk=a.oid) }}">{{ a.title }}</a></td><td>{{ a.company_name }}</td><td>{{ a.created[:10] }}</td>
+<td><span class="badge bg-secondary">{{ APP_STATUS[a.status] }}</span></td>
+<td>{% if a.status not in ('selected', 'rejected', 'withdrawn') %}
+<form method="post" action="{{ url_for('withdraw', pk=a.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn btn-sm btn-outline-danger">Withdraw</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="text-center text-muted">No applications yet.</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="small text-muted">Only applications submitted through CareerConnect are tracked here.</p>
+{% endblock %}

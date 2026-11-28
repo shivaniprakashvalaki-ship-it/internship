@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{{ title }}</h2>
+{% if show_filters %}
+<form class="row g-2 mb-4" method="get" action="{{ url_for('home') }}">
+  <div class="col-md-4"><input class="form-control" name="q" placeholder="Skill, title, company" value="{{ request.args.get('q', '') }}"></div>
+  <div class="col-md-2"><select class="form-select" name="kind"><option value="">Any type</option>
+    {% for k, l in KINDS.items() %}<option value="{{ k }}" {% if request.args.get('kind') == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="mode"><option value="">Any mode</option>
+    {% for k, l in MODES.items() %}<option value="{{ k }}" {% if request.args.get('mode') == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" name="location" placeholder="Location" value="{{ request.args.get('location', '') }}"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+{% endif %}
+{% for o in items %}
+<div class="card mb-3"><div class="card-body d-flex justify-content-between gap-3">
+  <div>
+    <h5 class="mb-1"><a href="{{ url_for('detail', pk=o.id) }}">{{ o.title }}</a></h5>
+    <div class="text-muted">{{ o.company_name }} &middot; {{ KINDS[o.kind] }} &middot; {{ MODES[o.work_mode] }}{% if o.location %} &middot; {{ o.location }}{% endif %}</div>
+    <div class="small mt-1">Skills: {{ o.skills or 'Not specified' }} &middot; Deadline: {{ o.deadline }}</div>
+  </div>
+  {% if o.score is defined %}
+  <div class="text-end"><span class="badge bg-primary">{{ o.score }}% match</span><br>
+    {% if o.eligible %}<span class="badge bg-success">Eligible</span>{% else %}<span class="badge bg-secondary">Not eligible</span>{% endif %}</div>
+  {% endif %}
+</div></div>
+{% else %}
+<div class="alert alert-secondary">Nothing here yet.</div>
+{% endfor %}
+{% if pages and pages > 1 %}
+<nav class="d-flex gap-3">
+  {% if page > 1 %}<a href="{{ url_for('home', page=page-1, **params) }}">&laquo; Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('home', page=page+1, **params) }}">Next &raquo;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

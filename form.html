@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<h2 class="mb-3">{{ title }}</h2>
+<form method="post" class="card card-body" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  {% for f in fields %}
+  {% set v = vals.get(f.name) %}
+  <div class="mb-3">
+    {% if f.type == 'checkbox' %}
+      <div class="form-check"><input class="form-check-input" type="checkbox" name="{{ f.name }}" id="f_{{ f.name }}" {% if v %}checked{% endif %}>
+      <label class="form-check-label" for="f_{{ f.name }}">{{ f.label }}</label></div>
+    {% else %}
+      <label class="form-label" for="f_{{ f.name }}">{{ f.label }}{% if f.required %} *{% endif %}</label>
+      {% if f.type == 'select' %}
+        <select class="form-select" name="{{ f.name }}" id="f_{{ f.name }}">
+          {% if not f.required %}<option value="">---</option>{% endif %}
+          {% for val, lab in f.choices %}<option value="{{ val }}" {% if v == val %}selected{% endif %}>{{ lab }}</option>{% endfor %}
+        </select>
+      {% elif f.type == 'textarea' %}
+        <textarea class="form-control" rows="5" name="{{ f.name }}" id="f_{{ f.name }}">{{ v or '' }}</textarea>
+      {% else %}
+        <input class="form-control" name="{{ f.name }}" id="f_{{ f.name }}"
+          type="{{ f.type if f.type in ('email','password','date','url') else ('number' if f.type == 'number' else 'text') }}"
+          {% if f.type != 'password' %}value="{{ v if v is not none else '' }}"{% endif %}>
+      {% endif %}
+    {% endif %}
+    {% if f.help %}<div class="form-text">{{ f.help }}</div>{% endif %}
+    {% if errs.get(f.name) %}<div class="text-danger small">{{ errs[f.name] }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary">{{ button }}</button>
+</form>
+</div></div>
+{% endblock %}
